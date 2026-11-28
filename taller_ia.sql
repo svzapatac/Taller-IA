@@ -7,7 +7,7 @@ create table if not exists public.taller_config (
   abierto boolean not null default true
 );
 -- >>> CAMBIA LA PALABRA CLAVE AQUÍ (se compara sin tildes ni mayúsculas) <<<
-insert into public.taller_config (id, clave) values (1, 'PROMPT')
+insert into public.taller_config (id, clave) values (1, 'CAMBIAR_CLAVE')
 on conflict (id) do nothing;
 
 create table if not exists public.taller_lista (
