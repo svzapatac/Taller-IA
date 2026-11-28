@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Taller Práctico · Lleva la Ingeniería a otro nivel con la IA</title>
+<style>
+:root{--red:#E5262B;--dark:#C20E12;--yellow:#FFD21F;--ink:#16181d;--mut:#5d6470;--line:#d7dbe2;--soft:#f6f7f9;--ok:#14804a;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 15px/1.55 "Montserrat","Segoe UI",Helvetica,Arial,sans-serif;
+  background:#fff radial-gradient(circle at 12% 18%,#eef0f4 0,transparent 38%),radial-gradient(circle at 92% 80%,#eef0f4 0,transparent 36%)}
+.bar-top{height:12px;background:var(--yellow);position:relative}
+.bar-top::before{content:"";position:absolute;left:0;top:0;width:110px;height:22px;background:var(--dark)}
+.bar-bot{height:14px;background:var(--dark);margin-top:40px;position:relative}
+.bar-bot::after{content:"";position:absolute;right:0;bottom:14px;width:130px;height:18px;background:var(--yellow)}
+header{display:flex;align-items:center;justify-content:center;gap:16px;padding:34px 20px 6px;text-align:left}
+.logo{width:74px;height:74px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none}
+.logo img{width:46px;display:block}
+.inst{line-height:1.2}
+.inst b{display:block;font-size:15px;letter-spacing:.01em}
+.inst span{display:block;font-size:22px;font-weight:800;letter-spacing:.02em}
+.inst small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.card{max-width:560px;margin:22px auto 0;padding:0 20px}
+.title{text-align:center;margin:10px 0 4px;font-size:13px;letter-spacing:.22em;font-weight:700;text-transform:uppercase;color:var(--mut)}
+h1{margin:0;text-align:center;font-size:27px;line-height:1.2;font-weight:800}
+h1 em{display:block;font-style:normal;color:var(--red);font-size:23px;margin-top:6px}
+.sub{text-align:center;color:var(--mut);margin:14px auto 0;max-width:460px}
+form{background:#fff;border:1px solid var(--line);border-top:5px solid var(--red);border-radius:6px;padding:8px 24px 26px;margin-top:24px;box-shadow:0 10px 30px rgba(22,24,29,.07)}
+label.t{display:block;font-weight:700;margin:20px 0 7px;font-size:14px}
+input{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:6px;padding:12px 13px;color:var(--ink);background:#fff}
+input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(229,38,43,.12)}
+.hint{font-size:12.5px;color:var(--mut);margin-top:6px}
+.btn{width:100%;margin-top:26px;border:0;border-radius:6px;background:var(--red);color:#fff;font:800 16px inherit;font-family:inherit;padding:15px;cursor:pointer;letter-spacing:.02em}
+.btn:hover{background:var(--dark)}.btn:disabled{opacity:.55;cursor:default}
+.msg{margin-top:14px;font-weight:700}.msg.err{color:var(--err)}
+.legal{font-size:12px;color:var(--mut);margin:16px 0 0;line-height:1.45}
+.hide{display:none}
+.done{text-align:center;padding:30px 24px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--yellow);border-radius:6px;margin-top:24px;box-shadow:0 10px 30px rgba(22,24,29,.07)}
+.done .ck{width:58px;height:58px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 10px;font-size:30px}
+.done b{display:block;font-size:21px;margin-bottom:6px}.done p{color:var(--mut);margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="bar-top"></div>
+<header>
+  <div class="logo"><img src="assets/ud-blanco.png" alt="UD"></div>
+  <div class="inst"><b>Universidad Distrital Francisco José de Caldas</b><span>Facultad Tecnológica</span><small>Acreditación Institucional de Alta Calidad</small></div>
+</header>
+
+<div class="card">
+  <div class="title">Taller Práctico</div>
+  <h1>Certificado de participación<em>Lleva la Ingeniería a otro nivel con la IA</em></h1>
+  <p class="sub">Escriba sus datos tal como quiere que aparezcan en el certificado y recíbalo en su correo.</p>
+
+  <form id="f" novalidate>
+    <label class="t" for="nombre">Nombres y apellidos completos</label>
+    <input type="text" id="nombre" maxlength="120" autocomplete="name">
+    <div class="hint">Revise la ortografía y las tildes: así quedará impreso.</div>
+
+    <label class="t" for="correo">Correo electrónico</label>
+    <input type="email" id="correo" maxlength="120" autocomplete="email" autocapitalize="none">
+    <div class="hint">Allí le llegará el certificado.</div>
+
+    <label class="t" for="clave">Palabra clave del taller</label>
+    <input type="text" id="clave" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <div class="hint">Es la palabra que se mostró durante el taller.</div>
+
+    <button class="btn" id="enviar" type="submit">Enviar y recibir mi certificado</button>
+    <div class="msg" id="msg" role="status"></div>
+    <p class="legal">Usaremos estos datos únicamente para expedir su certificado de participación.</p>
+  </form>
+
+  <div id="gracias" class="done hide">
+    <div class="ck">✓</div><b>¡Registro recibido!</b>
+    <p>Su certificado llegará al correo que registró en unos minutos. Si no lo ve, revise la carpeta de spam o promociones.</p>
+  </div>
+</div>
+<div class="bar-bot"></div>
+
+<script>
+const SUPABASE_URL = 'https://lhmsnlglynyscypnjavv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_deVkpWRVb9jbNNjUFzWRdw_1sSXVp7Q';
+const $ = id => document.getElementById(id);
+$('f').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const msg = $('msg'); msg.className = 'msg err'; msg.textContent = '';
+  const nombre = $('nombre').value.trim().replace(/\s+/g, ' '), correo = $('correo').value.trim().toLowerCase(), clave = $('clave').value.trim();
+  if (nombre.split(' ').length < 2 || nombre.length < 5) { msg.textContent = 'Escriba sus nombres y apellidos completos.'; return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) { msg.textContent = 'Escriba un correo electrónico válido.'; return; }
+  if (!clave) { msg.textContent = 'Escriba la palabra clave del taller.'; return; }
+  $('enviar').disabled = true; msg.className = 'msg'; msg.textContent = 'Enviando…';
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/taller_registrar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY }, body: JSON.stringify({ p_nombre: nombre, p_correo: correo, p_clave: clave }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error('http ' + r.status);
+    if (j.ok === false) { $('enviar').disabled = false; msg.className = 'msg err'; msg.textContent = j.error === 'clave' ? 'La palabra clave no es correcta. Revise e intente de nuevo.' : 'No pudimos registrar los datos. Intente de nuevo.'; return; }
+    $('f').classList.add('hide'); $('gracias').classList.remove('hide'); window.scrollTo(0, 0);
+  } catch (e) { $('enviar').disabled = false; msg.className = 'msg err'; msg.textContent = 'No pudimos enviar el registro. Intente de nuevo.'; }
+});
+</script>
+</body>
+</html>
