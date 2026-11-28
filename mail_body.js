@@ -9,7 +9,7 @@ const cuerpoHtml = (primer) =>
  '<tr><td style="background:#FFC20E;height:5px;line-height:5px;font-size:0">&nbsp;</td></tr>' +
  '<tr><td style="padding:32px 36px 8px;color:#24262b;font-size:15px;line-height:1.65">' +
  '<p style="margin:0 0 16px">Estimado(a) <b>' + primer + '</b>:</p>' +
- '<p style="margin:0 0 16px">Gracias por acompañarnos en el taller <b>Desarrollo de marca personal en LinkedIn con IA</b>. Fue un gusto volver a encontrarnos con nuestros egresados en la Facultad Tecnológica.</p>' +
+ '<p style="margin:0 0 16px">Gracias por acompañarnos en el Taller Práctico <b>Lleva la Ingeniería a otro nivel con la IA</b>. Fue un gusto volver a encontrarnos con nuestros egresados en la Facultad Tecnológica.</p>' +
  '<p style="margin:0 0 6px">Con este correo recibe dos archivos adjuntos:</p>' +
  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;border-top:1px solid #e4e4e0">' +
  '<tr><td style="padding:10px 0;border-bottom:1px solid #e4e4e0;font-size:14px"><b>Certificado de participación</b></td><td align="right" style="padding:10px 0;border-bottom:1px solid #e4e4e0;font-size:13px;color:#6b6f77">PDF</td></tr>' +

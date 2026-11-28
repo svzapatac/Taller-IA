@@ -54,7 +54,7 @@ for (const it of $input.all()) {
 
     const primer = esc(nombre.split(' ')[0]);
     const adj = (n, tipo, buf, inline, cid) => Object.assign({ '@odata.type': '#microsoft.graph.fileAttachment', name: n, contentType: tipo, contentBytes: buf.toString('base64') }, inline ? { isInline: true, contentId: cid } : {});
-    const msg = { message: { subject: 'Su certificado e insignia · Taller de marca personal en LinkedIn con IA',
+    const msg = { message: { subject: 'Su certificado e insignia · Taller Lleva la Ingeniería a otro nivel con la IA',
         body: { contentType: 'HTML', content: cuerpoHtml(primer) },
         toRecipients: [{ emailAddress: { address: d.correo } }],
         attachments: [
