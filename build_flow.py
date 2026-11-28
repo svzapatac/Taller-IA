@@ -10,6 +10,7 @@ def rpc(name,pos,fn,body):
       "sendHeaders":True,"headerParameters":{"parameters":[{"name":"apikey","value":"={{ %s.supabaseServiceKey }}"%CFG}]},
       "sendBody":True,"contentType":"json","specifyBody":"json","jsonBody":body,"options":{"timeout":30000}})
 
+MAIL = open('mail_body.js',encoding='utf-8').read()
 PREP = r"""
 const IMG = '%s';
 const FONT = '%s';
@@ -22,7 +23,7 @@ for (const it of $input.all()) {
    '@font-face{font-family:Mont;font-weight:700;src:url(data:font/woff2;base64,' + FONT + ') format("woff2")}' +
    '@page{size:1235px 933px;margin:0}html,body{margin:0;width:1235px;height:933px;overflow:hidden}' +
    '.c{position:relative;width:1235px;height:933px;background:url(data:image/jpeg;base64,' + IMG + ') 0 0/1235px 933px no-repeat}' +
-   '.n{position:absolute;left:215px;width:805px;top:395px;height:82px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 76px Mont,Arial,sans-serif;color:#F23A3A}' +
+   '.n{position:absolute;left:215px;width:805px;top:395px;height:82px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 76px Mont,Arial,sans-serif;color:#C40000}' +
    '</style></head><body><div class="c"><div class="n" id="n">' + esc(r.nombre) + '</div></div>' +
    '<script>document.fonts.ready.then(function(){var e=document.getElementById("n"),s=76;while(e.scrollWidth>e.clientWidth&&s>34){s-=2;e.style.fontSize=s+"px"}window.__ready=true})</script></body></html>';
   const bin = await this.helpers.prepareBinaryData(Buffer.from(html, 'utf8'), 'index.html', 'text/html');
@@ -32,6 +33,7 @@ return out;
 """ % (IMG,FONT)
 
 SEND = r"""
+__MAIL__
 const cfg = $('Configuración').first().json;
 const it = $input.first();
 const d = $('Preparar certificado').first().json;
@@ -44,12 +46,7 @@ try {
     body: 'client_id=' + encodeURIComponent(cfg.msClientId) + '&client_secret=' + encodeURIComponent(cfg.msClientSecret) + '&scope=' + encodeURIComponent('https://graph.microsoft.com/.default') + '&grant_type=client_credentials', json: true });
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const primer = esc(d.nombre.split(' ')[0]);
-  const cuerpo = '<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.6;color:#15171c;max-width:560px">' +
-    '<div style="height:6px;background:#FFD21F;border-left:60px solid #A50F15;margin-bottom:22px"></div>' +
-    '<p>Hola, <b>' + primer + '</b>:</p>' +
-    '<p>Gracias por participar en el Taller Práctico <b>&laquo;Lleva la Ingeniería a otro nivel con la IA&raquo;</b>. Adjuntamos tu certificado de participación en formato PDF.</p>' +
-    '<p>Si notas algún error en tu nombre o tienes cualquier inconveniente, escríbenos a <a href="mailto:nidia.munevar@bedata.co" style="color:#A50F15">nidia.munevar@bedata.co</a>.</p>' +
-    '<p style="margin-top:26px">Con aprecio,<br><b>Facultad Tecnológica &middot; Universidad Distrital Francisco José de Caldas</b><br>ISDATA &middot; Informática Sierra</p></div>';
+  const cuerpo = cuerpoHtml(primer);
   const msg = { message: { subject: 'Tu certificado · Taller Práctico: Lleva la Ingeniería a otro nivel con la IA',
       body: { contentType: 'HTML', content: cuerpo }, toRecipients: [{ emailAddress: { address: d.correo } }],
       attachments: [{ '@odata.type': '#microsoft.graph.fileAttachment', name: nombreArch, contentType: 'application/pdf', contentBytes: pdf.toString('base64') }] },
@@ -84,7 +81,7 @@ nodes=[
      {"name":"marginTop","value":"0"},{"name":"marginBottom","value":"0"},{"name":"marginLeft","value":"0"},{"name":"marginRight","value":"0"},
      {"name":"waitForExpression","value":"window.__ready === true"}]},
    "options":{"response":{"response":{"responseFormat":"file"}},"timeout":120000}}),
- node("Enviar correo (Graph)","n8n-nodes-base.code",2,[-180,230],{"mode":"runOnceForAllItems","jsCode":SEND}),
+ node("Enviar correo (Graph)","n8n-nodes-base.code",2,[-180,230],{"mode":"runOnceForAllItems","jsCode":SEND.replace("__MAIL__",MAIL)}),
  rpc("Registrar resultado",[40,230],"taller_resultado","={{ JSON.stringify({ p_id: $json.id, p_ok: $json.ok, p_error: $json.error || null }) }}"),
 ]
 c=lambda a,b:{a:{"main":[[{"node":b,"type":"main","index":0}]]}}
