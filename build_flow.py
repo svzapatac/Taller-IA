@@ -1,7 +1,13 @@
 import json,uuid,base64
 u=lambda:str(uuid.uuid4())
 B=lambda p:base64.b64encode(open(p,'rb').read()).decode()
-IMG=B('assets/cert/plantilla_taller.jpg'); FONT=B('assets/cert/fonts/montserrat-latin-700-normal.woff2')
+FONT=B('assets/cert/fonts/montserrat-latin-700-normal.woff2'); LOGO=B('assets/ud-blanco.png'); LOGOC=B('assets/ud-circulo.png'); PLANT=B('assets/cert/plantilla_taller.jpg')
+cert=open('cert_taller.html',encoding='utf-8').read()
+cert=cert.replace('assets/cert/fonts/montserrat-latin-700-normal.woff2','data:font/woff2;base64,'+FONT).replace('assets/cert/plantilla_taller.png','data:image/jpeg;base64,'+PLANT)
+ins=open('insignia_taller.html',encoding='utf-8').read()
+ins=ins.replace('assets/cert/fonts/montserrat-latin-700-normal.woff2','data:font/woff2;base64,'+FONT).replace('assets/ud-blanco.png','data:image/png;base64,'+LOGO)
+assert 'assets/' not in cert and 'assets/' not in ins
+MAIL=open('mail_body.js',encoding='utf-8').read()
 CFG="$('Configuración').first().json"
 def setf(n,v):return {"id":u(),"name":n,"value":v,"type":"string"}
 def node(name,typ,ver,pos,params):return {"id":u(),"name":name,"type":typ,"typeVersion":ver,"position":pos,"parameters":params}
@@ -10,85 +16,84 @@ def rpc(name,pos,fn,body):
       "sendHeaders":True,"headerParameters":{"parameters":[{"name":"apikey","value":"={{ %s.supabaseServiceKey }}"%CFG}]},
       "sendBody":True,"contentType":"json","specifyBody":"json","jsonBody":body,"options":{"timeout":30000}})
 
-MAIL = open('mail_body.js',encoding='utf-8').read()
-PREP = r"""
-const IMG = '%s';
-const FONT = '%s';
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const out = [];
-for (const it of $input.all()) {
-  const r = it.json;
-  if (!r || !r.id) continue;
-  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' +
-   '@font-face{font-family:Mont;font-weight:700;src:url(data:font/woff2;base64,' + FONT + ') format("woff2")}' +
-   '@page{size:1235px 933px;margin:0}html,body{margin:0;width:1235px;height:933px;overflow:hidden}' +
-   '.c{position:relative;width:1235px;height:933px;background:url(data:image/jpeg;base64,' + IMG + ') 0 0/1235px 933px no-repeat}' +
-   '.n{position:absolute;left:215px;width:805px;top:395px;height:82px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 76px Mont,Arial,sans-serif;color:#C40000}' +
-   '</style></head><body><div class="c"><div class="n" id="n">' + esc(r.nombre) + '</div></div>' +
-   '<script>document.fonts.ready.then(function(){var e=document.getElementById("n"),s=76;while(e.scrollWidth>e.clientWidth&&s>34){s-=2;e.style.fontSize=s+"px"}window.__ready=true})</script></body></html>';
-  const bin = await this.helpers.prepareBinaryData(Buffer.from(html, 'utf8'), 'index.html', 'text/html');
-  out.push({ json: { id: r.id, nombre: r.nombre, correo: r.correo }, binary: { index: bin } });
-}
-return out;
-""" % (IMG,FONT)
-
-SEND = r"""
-__MAIL__
+JS = r"""
 const cfg = $('Configuración').first().json;
-const it = $input.first();
-const d = $('Preparar certificado').first().json;
-const pdf = await this.helpers.getBinaryDataBuffer(0, 'data');
-const nombreArch = 'Certificado - Taller IA - ' + d.nombre.replace(/[\\/:*?"<>|]/g, '') + '.pdf';
-let ok = false, error = '';
-try {
-  const tk = await this.helpers.httpRequest({ method: 'POST', url: 'https://login.microsoftonline.com/' + cfg.msTenantId + '/oauth2/v2.0/token',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: 'client_id=' + encodeURIComponent(cfg.msClientId) + '&client_secret=' + encodeURIComponent(cfg.msClientSecret) + '&scope=' + encodeURIComponent('https://graph.microsoft.com/.default') + '&grant_type=client_credentials', json: true });
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const primer = esc(d.nombre.split(' ')[0]);
-  const cuerpo = cuerpoHtml(primer);
-  const msg = { message: { subject: 'Tu certificado · Taller Práctico: Lleva la Ingeniería a otro nivel con la IA',
-      body: { contentType: 'HTML', content: cuerpo }, toRecipients: [{ emailAddress: { address: d.correo } }],
-      attachments: [{ '@odata.type': '#microsoft.graph.fileAttachment', name: nombreArch, contentType: 'application/pdf', contentBytes: pdf.toString('base64') }] },
-    saveToSentItems: true };
-  if (cfg.copiaOculta) msg.message.bccRecipients = [{ emailAddress: { address: cfg.copiaOculta } }];
-  await this.helpers.httpRequest({ method: 'POST', url: 'https://graph.microsoft.com/v1.0/users/' + encodeURIComponent(cfg.correoRemitente) + '/sendMail',
-    headers: { Authorization: 'Bearer ' + tk.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });
-  ok = true;
-} catch (e) { error = String((e && (e.message || e.description)) || e).slice(0, 400); }
-return [{ json: { id: d.id, ok, error } }];
-"""
+const LOGO = '%LOGO%';
+const CERT_TPL = %CERT%;
+const INS_TPL = %INS%;
+%MAIL%
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const h = this.helpers;
+
+// Llama a Gotenberg con un HTML y devuelve el archivo generado
+async function gotenberg(ruta, html, campos) {
+  const b = '----taller' + Date.now().toString(16) + Math.random().toString(16).slice(2);
+  const partes = [Buffer.from('--' + b + '\r\nContent-Disposition: form-data; name="files"; filename="index.html"\r\nContent-Type: text/html\r\n\r\n', 'utf8'), Buffer.from(html, 'utf8'), Buffer.from('\r\n', 'utf8')];
+  for (const [k, v] of Object.entries(campos)) partes.push(Buffer.from('--' + b + '\r\nContent-Disposition: form-data; name="' + k + '"\r\n\r\n' + v + '\r\n', 'utf8'));
+  partes.push(Buffer.from('--' + b + '--\r\n', 'utf8'));
+  const r = await h.httpRequest({ method: 'POST', url: cfg.gotenbergUrl + ruta, headers: { 'Content-Type': 'multipart/form-data; boundary=' + b }, body: Buffer.concat(partes), encoding: 'arraybuffer', json: false, timeout: 120000 });
+  return Buffer.from(r);
+}
+
+const salida = [];
+for (const it of $input.all()) {
+  const d = it.json;
+  if (!d || !d.id) continue;
+  let ok = false, error = '';
+  try {
+    const nombre = d.nombre;
+    const limpio = nombre.replace(/[\\/:*?"<>|]/g, '');
+    const pdf = await gotenberg('/forms/chromium/convert/html', CERT_TPL.replace('{{NOMBRE}}', () => esc(nombre)),
+      { preferCssPageSize: 'true', printBackground: 'true', marginTop: '0', marginBottom: '0', marginLeft: '0', marginRight: '0', waitForExpression: 'window.__ready === true' });
+    const png = await gotenberg('/forms/chromium/screenshot/html', INS_TPL.replace('{{NOMBRE}}', () => esc(nombre)),
+      { format: 'png', width: '1080', height: '1080', omitBackground: 'true', waitForExpression: 'window.__ready === true' });
+
+    const tk = await h.httpRequest({ method: 'POST', url: 'https://login.microsoftonline.com/' + cfg.msTenantId + '/oauth2/v2.0/token',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'client_id=' + encodeURIComponent(cfg.msClientId) + '&client_secret=' + encodeURIComponent(cfg.msClientSecret) + '&scope=' + encodeURIComponent('https://graph.microsoft.com/.default') + '&grant_type=client_credentials', json: true });
+
+    const primer = esc(nombre.split(' ')[0]);
+    const adj = (n, tipo, buf, inline, cid) => Object.assign({ '@odata.type': '#microsoft.graph.fileAttachment', name: n, contentType: tipo, contentBytes: buf.toString('base64') }, inline ? { isInline: true, contentId: cid } : {});
+    const msg = { message: { subject: 'Su certificado e insignia · Taller de marca personal en LinkedIn con IA',
+        body: { contentType: 'HTML', content: cuerpoHtml(primer) },
+        toRecipients: [{ emailAddress: { address: d.correo } }],
+        attachments: [
+          adj('Certificado - Taller IA - ' + limpio + '.pdf', 'application/pdf', pdf, false),
+          adj('Insignia - Taller IA - ' + limpio + '.png', 'image/png', png, false),
+          adj('insignia.png', 'image/png', png, true, 'insignia'),
+          adj('udlogo.png', 'image/png', Buffer.from(LOGO, 'base64'), true, 'udlogo') ] },
+      saveToSentItems: true };
+    if (cfg.copiaOculta) msg.message.bccRecipients = [{ emailAddress: { address: cfg.copiaOculta } }];
+    await h.httpRequest({ method: 'POST', url: 'https://graph.microsoft.com/v1.0/users/' + encodeURIComponent(cfg.correoRemitente) + '/sendMail',
+      headers: { Authorization: 'Bearer ' + tk.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });
+    ok = true;
+  } catch (e) { error = String((e && (e.message || e.description)) || e).slice(0, 400); }
+  salida.push({ json: { id: d.id, ok, error } });
+}
+return salida;
+""".replace('%LOGO%',LOGOC).replace('%CERT%',json.dumps(cert)).replace('%INS%',json.dumps(ins)).replace('%MAIL%',MAIL)
+# el logo es de 'ud-blanco' (blanco sobre transparente): para el correo se compone sobre círculo rojo en el HTML (background) -> ver mail_body
 
 nodes=[
- node("Cada minuto","n8n-nodes-base.scheduleTrigger",1.2,[-1500,130],{"rule":{"interval":[{"field":"minutes","minutesInterval":1}]}}),
- node("Enviar ahora (manual)","n8n-nodes-base.manualTrigger",1,[-1500,320],{}),
- node("Configuración","n8n-nodes-base.set",3.4,[-1280,230],{"assignments":{"assignments":[
+ node("Cada minuto","n8n-nodes-base.scheduleTrigger",1.2,[-1300,130],{"rule":{"interval":[{"field":"minutes","minutesInterval":1}]}}),
+ node("Enviar ahora (manual)","n8n-nodes-base.manualTrigger",1,[-1300,320],{}),
+ node("Configuración","n8n-nodes-base.set",3.4,[-1080,230],{"assignments":{"assignments":[
    setf("supabaseUrl","https://tiiacnespxxxpnydmmsk.supabase.co"),
-   setf("supabaseServiceKey","PEGAR_AQUI_LA_LLAVE_SERVICE_ROLE_O_SECRET"),
+   setf("supabaseServiceKey","PEGAR_AQUI_LA_LLAVE_SECRETA_DE_SUPABASE"),
    setf("gotenbergUrl","http://prueba_gotenberg:3000"),
    setf("msTenantId","PEGAR_AQUI_EL_ID_DE_DIRECTORIO_INQUILINO"),
    setf("msClientId","PEGAR_AQUI_EL_ID_DE_APLICACION_CLIENTE"),
    setf("msClientSecret","PEGAR_AQUI_EL_VALOR_DEL_SECRETO"),
    setf("correoRemitente","nidia.munevar@bedata.co"),
    setf("copiaOculta","")]},"includeOtherFields":True,"options":{}}),
- rpc("Liberar atascados",[-1060,230],"taller_liberar_atascados","{}"),
- rpc("Tomar siguiente",[-840,230],"taller_tomar","={{ JSON.stringify({ p_limite: 1 }) }}"),
- node("Preparar certificado","n8n-nodes-base.code",2,[-620,230],{"mode":"runOnceForAllItems","jsCode":PREP}),
- node("Convertir a PDF (Gotenberg)","n8n-nodes-base.httpRequest",4.2,[-400,230],{"method":"POST","url":"={{ %s.gotenbergUrl }}/forms/chromium/convert/html"%CFG,
-   "sendBody":True,"contentType":"multipart-form-data","bodyParameters":{"parameters":[
-     {"parameterType":"formBinaryData","name":"files","inputDataFieldName":"index"},
-     {"name":"preferCssPageSize","value":"true"},{"name":"printBackground","value":"true"},
-     {"name":"marginTop","value":"0"},{"name":"marginBottom","value":"0"},{"name":"marginLeft","value":"0"},{"name":"marginRight","value":"0"},
-     {"name":"waitForExpression","value":"window.__ready === true"}]},
-   "options":{"response":{"response":{"responseFormat":"file"}},"timeout":120000}}),
- node("Enviar correo (Graph)","n8n-nodes-base.code",2,[-180,230],{"mode":"runOnceForAllItems","jsCode":SEND.replace("__MAIL__",MAIL)}),
- rpc("Registrar resultado",[40,230],"taller_resultado","={{ JSON.stringify({ p_id: $json.id, p_ok: $json.ok, p_error: $json.error || null }) }}"),
+ rpc("Liberar atascados",[-860,230],"taller_liberar_atascados","{}"),
+ rpc("Tomar siguiente",[-640,230],"taller_tomar","={{ JSON.stringify({ p_limite: 1 }) }}"),
+ node("Generar y enviar","n8n-nodes-base.code",2,[-420,230],{"mode":"runOnceForAllItems","jsCode":JS}),
+ rpc("Registrar resultado",[-200,230],"taller_resultado","={{ JSON.stringify({ p_id: $json.id, p_ok: $json.ok, p_error: $json.error || null }) }}"),
 ]
-c=lambda a,b:{a:{"main":[[{"node":b,"type":"main","index":0}]]}}
 conn={}
 for a,b in [("Cada minuto","Configuración"),("Enviar ahora (manual)","Configuración"),("Configuración","Liberar atascados"),("Liberar atascados","Tomar siguiente"),
-            ("Tomar siguiente","Preparar certificado"),("Preparar certificado","Convertir a PDF (Gotenberg)"),("Convertir a PDF (Gotenberg)","Enviar correo (Graph)"),
-            ("Enviar correo (Graph)","Registrar resultado"),("Registrar resultado","Tomar siguiente")]:
+            ("Tomar siguiente","Generar y enviar"),("Generar y enviar","Registrar resultado"),("Registrar resultado","Tomar siguiente")]:
     conn.setdefault(a,{"main":[[]]})["main"][0].append({"node":b,"type":"main","index":0})
 wf={"name":"Taller IA - Certificados automáticos","nodes":nodes,"connections":conn,"settings":{"executionOrder":"v1"}}
 json.dump(wf,open('Taller_IA_flujo_certificados.json','w'),ensure_ascii=False)
