@@ -71,5 +71,39 @@ end $$;
 revoke all on function public.taller_registrar(text,text,text,text,text,text) from public;
 grant execute on function public.taller_registrar(text,text,text,text,text,text) to anon, authenticated;
 
+-- ===== Envío automático del certificado (lo usa el flujo de n8n con la llave service_role) =====
+alter table public.taller_lista add column if not exists tomado_en timestamptz;
+
+create or replace function public.taller_liberar_atascados() returns int language sql security definer set search_path = public as $$
+  with u as (update public.taller_lista set estado = 'PENDIENTE'
+             where estado = 'ENVIANDO' and tomado_en < now() - interval '10 minutes' returning 1)
+  select count(*)::int from u
+$$;
+
+create or replace function public.taller_tomar(p_limite int default 1)
+returns table (id bigint, nombre text, correo text) language plpgsql security definer set search_path = public as $$
+begin
+  return query
+  with t as (select l.id from public.taller_lista l
+             where l.estado = 'PENDIENTE' and l.intentos < 3
+             order by l.creado_en limit greatest(p_limite,1) for update skip locked)
+  update public.taller_lista l set estado = 'ENVIANDO', tomado_en = now()
+  from t where l.id = t.id
+  returning l.id, l.nombre, l.correo;
+end $$;
+
+create or replace function public.taller_resultado(p_id bigint, p_ok boolean, p_error text default null) returns void
+language sql security definer set search_path = public as $$
+  update public.taller_lista set
+    intentos  = intentos + 1,
+    estado    = case when p_ok then 'ENVIADO' when intentos + 1 >= 3 then 'ERROR' else 'PENDIENTE' end,
+    enviado_en = case when p_ok then now() else enviado_en end,
+    error     = case when p_ok then null else left(p_error, 400) end
+  where id = p_id
+$$;
+
+revoke all on function public.taller_liberar_atascados(), public.taller_tomar(int), public.taller_resultado(bigint,boolean,text) from public, anon, authenticated;
+grant execute on function public.taller_liberar_atascados(), public.taller_tomar(int), public.taller_resultado(bigint,boolean,text) to service_role;
+
 -- Ver quién se registró y a quién ya se le envió:
 -- select nombre, correo, estado, creado_en from public.taller_lista order by creado_en;
