@@ -49,11 +49,20 @@ input.bad{border-bottom-color:var(--err)}
 .done{text-align:left;border-left:6px solid var(--yellow);padding:6px 0 6px 22px}
 .done h2{font-size:26px;margin-bottom:8px}.done p{color:var(--mut);margin:8px 0}
 @media(max-width:820px){
- .wrap{grid-template-columns:1fr}
- aside{padding:34px 24px 30px}aside h1{font-size:27px}.foot{display:none}
- main{padding:34px 22px 50px}
+ .wrap{grid-template-columns:1fr;min-height:0}
+ aside{padding:30px 22px 24px;display:block}
+ aside::after{width:90px;height:10px}
+ .logo{width:52px;height:52px}.logo img{width:32px}
+ .brand p{font-size:12px}.brand b{font-size:14px}
+ aside > div:nth-child(2){margin-top:22px!important}
+ .kick{font-size:11px;margin-bottom:8px}
+ aside h1{font-size:23px;line-height:1.18}
+ aside .rule,.foot{display:none}
+ aside .lead{margin-top:10px;font-size:14px}
+ main{padding:26px 20px 44px;display:block}
+ .box h2{font-size:20px}
 }
-@media(max-width:480px){.g2{grid-template-columns:1fr}}
+@media(max-width:480px){.g2{grid-template-columns:1fr}.f{margin-bottom:20px}.btn{padding:18px}}
 </style>
 </head>
 <body>
@@ -81,14 +90,14 @@ input.bad{border-bottom-color:var(--err)}
         <p class="s">Escríbalos tal como deben aparecer. Revise ortografía y tildes.</p>
 
         <div class="g2">
-          <div class="f"><label for="n1">Primer nombre</label><input type="text" id="n1" maxlength="40" autocomplete="given-name"></div>
-          <div class="f"><label for="n2">Segundo nombre <i>(opcional)</i></label><input type="text" id="n2" maxlength="40" autocomplete="additional-name"></div>
-          <div class="f"><label for="a1">Primer apellido</label><input type="text" id="a1" maxlength="40" autocomplete="family-name"></div>
-          <div class="f"><label for="a2">Segundo apellido</label><input type="text" id="a2" maxlength="40" autocomplete="off"></div>
+          <div class="f"><label for="n1">Primer nombre</label><input type="text" id="n1" maxlength="40" autocapitalize="words" spellcheck="false" enterkeyhint="next" autocomplete="given-name"></div>
+          <div class="f"><label for="n2">Segundo nombre <i>(opcional)</i></label><input type="text" id="n2" maxlength="40" autocapitalize="words" spellcheck="false" enterkeyhint="next" autocomplete="additional-name"></div>
+          <div class="f"><label for="a1">Primer apellido</label><input type="text" id="a1" maxlength="40" autocapitalize="words" spellcheck="false" enterkeyhint="next" autocomplete="family-name"></div>
+          <div class="f"><label for="a2">Segundo apellido</label><input type="text" id="a2" maxlength="40" autocapitalize="words" spellcheck="false" enterkeyhint="next" autocomplete="off"></div>
         </div>
 
         <div class="f"><label for="correo">Correo electrónico</label>
-          <input type="email" id="correo" maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="nombre@dominio.com">
+          <input type="email" id="correo" maxlength="120" inputmode="email" enterkeyhint="next" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="nombre@dominio.com">
           <div class="h">Allí recibirá el certificado. Debe incluir el dominio completo (por ejemplo, @gmail.com o @udistrital.edu.co).</div></div>
 
         <div class="f"><label for="clave">Palabra clave del taller</label>
@@ -114,7 +123,9 @@ const SUPABASE_URL = 'https://lhmsnlglynyscypnjavv.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_deVkpWRVb9jbNNjUFzWRdw_1sSXVp7Q';
 const $ = id => document.getElementById(id);
 const limpia = s => s.trim().replace(/\s+/g, ' ');
+const RE_NOM = /^\p{L}+(?:[ '’\-]\p{L}+)*$/u;
 const RE_MAIL = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/;
+['n1','n2','a1','a2'].forEach(i => $(i).addEventListener('input', e => { const t = e.target, n = t.value.replace(/[^\p{L} '’\-]/gu, ''); if (n !== t.value) t.value = n; }));
 ['n1','n2','a1','a2','correo','clave'].forEach(i => $(i).addEventListener('input', () => $(i).classList.remove('bad')));
 $('f').addEventListener('submit', async ev => {
   ev.preventDefault();
@@ -122,9 +133,10 @@ $('f').addEventListener('submit', async ev => {
   const v = { n1: limpia($('n1').value), n2: limpia($('n2').value), a1: limpia($('a1').value), a2: limpia($('a2').value) };
   const correo = $('correo').value.trim().toLowerCase(), clave = $('clave').value.trim();
   const falla = (id, t) => { $(id).classList.add('bad'); $(id).focus(); msg.textContent = t; };
-  if (v.n1.length < 2) return falla('n1', 'Escriba su primer nombre.');
-  if (v.a1.length < 2) return falla('a1', 'Escriba su primer apellido.');
-  if (v.a2.length < 2) return falla('a2', 'Escriba su segundo apellido.');
+  if (!RE_NOM.test(v.n1) || v.n1.length < 2) return falla('n1', 'Escriba su primer nombre (solo letras).');
+  if (v.n2 && !RE_NOM.test(v.n2)) return falla('n2', 'El segundo nombre solo puede tener letras.');
+  if (!RE_NOM.test(v.a1) || v.a1.length < 2) return falla('a1', 'Escriba su primer apellido (solo letras).');
+  if (!RE_NOM.test(v.a2) || v.a2.length < 2) return falla('a2', 'Escriba su segundo apellido (solo letras).');
   if (!RE_MAIL.test(correo)) return falla('correo', 'Escriba un correo válido con su dominio completo (por ejemplo, nombre@gmail.com).');
   if (!clave) return falla('clave', 'Escriba la palabra clave del taller.');
   $('enviar').disabled = true; msg.className = 'msg'; msg.textContent = 'Enviando…';

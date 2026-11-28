@@ -52,7 +52,10 @@ begin
      <> translate(lower(trim(cfg.clave)), 'áéíóúü', 'aeiouu') then
     return jsonb_build_object('ok', false, 'error', 'clave');
   end if;
-  if length(n1) < 2 or length(a1) < 2 or length(a2) < 2
+  if n1 !~ '^[[:alpha:]]+([ ''’-][[:alpha:]]+)*$' or length(n1) < 2
+     or (n2 <> '' and n2 !~ '^[[:alpha:]]+([ ''’-][[:alpha:]]+)*$')
+     or a1 !~ '^[[:alpha:]]+([ ''’-][[:alpha:]]+)*$' or length(a1) < 2
+     or a2 !~ '^[[:alpha:]]+([ ''’-][[:alpha:]]+)*$' or length(a2) < 2
      or c !~ '^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$' then
     return jsonb_build_object('ok', false, 'error', 'datos');
   end if;
