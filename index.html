@@ -144,12 +144,12 @@ $('f').addEventListener('submit', async ev => {
     const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/taller_registrar', { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
       body: JSON.stringify({ p_nombre1: v.n1, p_nombre2: v.n2, p_apellido1: v.a1, p_apellido2: v.a2, p_correo: correo, p_clave: clave }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error('http ' + r.status);
+    if (!r.ok) { console.error('taller_registrar', r.status, j); throw new Error('http ' + r.status); }
     if (j.ok === false) { $('enviar').disabled = false; msg.className = 'msg err';
       if (j.error === 'clave') { $('clave').classList.add('bad'); msg.textContent = 'La palabra clave no es correcta. Revise e intente de nuevo.'; }
       else msg.textContent = 'No pudimos registrar los datos. Revise la información e intente de nuevo.'; return; }
     $('f').classList.add('hide'); $('gracias').classList.remove('hide'); window.scrollTo(0, 0);
-  } catch (e) { $('enviar').disabled = false; msg.className = 'msg err'; msg.textContent = 'No pudimos enviar el registro. Intente de nuevo o escriba al correo de ayuda.'; }
+  } catch (e) { $('enviar').disabled = false; msg.className = 'msg err'; msg.textContent = 'No pudimos enviar el registro. Intente de nuevo o escriba al correo de ayuda. (' + (e && e.message || 'sin conexión') + ')'; }
 });
 </script>
 </body>
