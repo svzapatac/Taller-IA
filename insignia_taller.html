@@ -1,25 +1,50 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:M;font-weight:700;src:url(assets/cert/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
 html,body{margin:0;width:1080px;height:1080px;background:transparent;overflow:hidden;font-family:M,Montserrat,Arial,sans-serif;font-weight:700}
-.b{position:absolute;left:20px;top:20px;width:1040px;height:1040px;border-radius:50%;background:#A50F15;box-shadow:0 0 0 14px #FFD21F;color:#fff;text-align:center}
-.in{position:absolute;left:34px;top:34px;right:34px;bottom:34px;border-radius:50%;border:3px solid rgba(255,255,255,.55)}
-.lg{position:absolute;left:440px;top:92px;width:160px;height:160px;border-radius:50%;background:#D81E26;box-shadow:0 0 0 6px #fff;display:grid;place-items:center}
-.lg img{width:100px}
-.k{position:absolute;left:0;right:0;top:290px;font-size:22px;letter-spacing:.3em;color:#FFD21F;text-transform:uppercase;padding-left:.3em}
-.n{position:absolute;left:170px;width:700px;top:336px;height:200px;display:flex;align-items:center;justify-content:center;line-height:1.08;font-size:80px;word-break:normal}
-.r{position:absolute;left:480px;width:120px;top:560px;height:6px;background:#FFD21F}
-.t{position:absolute;left:0;right:0;top:596px;font-size:22px;letter-spacing:.24em;text-transform:uppercase;color:#f3d9da;padding-left:.24em}
-.w{position:absolute;left:190px;width:700px;top:644px;font-size:44px;line-height:1.2}
-.f{position:absolute;left:0;right:0;top:812px;font-size:22px;line-height:1.45;color:#f3d9da}
-.f b{display:block;font-size:24px;color:#fff}
-.d{position:absolute;left:0;right:0;top:896px;font-size:20px;letter-spacing:.2em;color:#FFD21F;text-transform:uppercase}
-</style></head><body><div class="b"><div class="in"></div>
-<div class="lg"><img src="assets/ud-blanco.png"></div>
-<div class="k">Insignia de participación</div>
+svg{position:absolute;left:0;top:0}
+.n{position:absolute;left:190px;width:700px;top:652px;height:116px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;font-size:54px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.t{position:absolute;left:140px;width:800px;text-align:center;top:492px;font-size:40px;line-height:1.18;color:#fff}
+.t span{color:#FFD21F}
+.d{position:absolute;left:0;right:0;top:822px;text-align:center;font-size:22px;letter-spacing:.26em;color:#FFD21F;padding-left:.26em}
+</style></head><body>
+<svg width="1080" height="1080" viewBox="0 0 1080 1080">
+<defs>
+ <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD21F"/><stop offset=".45" stop-color="#FF7A2F"/><stop offset="1" stop-color="#D81E26"/></linearGradient>
+ <radialGradient id="disc" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#1F3563"/><stop offset=".6" stop-color="#0F1B3A"/><stop offset="1" stop-color="#080F24"/></radialGradient>
+ <linearGradient id="rib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5262B"/><stop offset="1" stop-color="#B3121A"/></linearGradient>
+ <path id="top" d="M 110 540 A 430 430 0 0 1 970 540"/>
+ <path id="bot" d="M 100 540 A 440 440 0 0 0 980 540"/>
+ <clipPath id="cl"><circle cx="540" cy="540" r="486"/></clipPath>
+</defs>
+<circle cx="540" cy="540" r="518" fill="url(#ring)"/>
+<circle cx="540" cy="540" r="494" fill="#fff"/>
+<circle cx="540" cy="540" r="486" fill="url(#disc)"/>
+<g clip-path="url(#cl)" fill="none" stroke="#3CC8F0" stroke-opacity=".16" stroke-width="2.4">
+ <polyline points="60,300 200,300 260,360 420,360"/><polyline points="1020,330 880,330 820,390 700,390"/>
+ <polyline points="80,720 190,720 250,660 330,660"/><polyline points="1000,700 900,700 840,760 760,760"/>
+ <polyline points="300,980 360,920 500,920"/><polyline points="780,980 720,920 600,920"/>
+ <polyline points="250,150 330,230 450,230"/><polyline points="830,150 750,230 630,230"/>
+</g>
+<g fill="#3CC8F0" fill-opacity=".35"><circle cx="420" cy="360" r="6"/><circle cx="700" cy="390" r="6"/><circle cx="330" cy="660" r="6"/><circle cx="760" cy="760" r="6"/><circle cx="500" cy="920" r="6"/><circle cx="600" cy="920" r="6"/><circle cx="450" cy="230" r="6"/><circle cx="630" cy="230" r="6"/></g>
+<circle cx="540" cy="540" r="452" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="3 9"/>
+<text font-family="M,Montserrat,Arial" font-weight="700" font-size="29" letter-spacing="9" fill="#FFD21F"><textPath href="#top" startOffset="50%" text-anchor="middle">TALLER PRÁCTICO</textPath></text>
+<text font-family="M,Montserrat,Arial" font-weight="700" font-size="27" letter-spacing="8" fill="#fff" fill-opacity=".9"><textPath href="#bot" startOffset="50%" text-anchor="middle">FACULTAD TECNOLÓGICA</textPath></text>
+<!-- emblema -->
+<circle cx="540" cy="335" r="132" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-dasharray="2 10"/>
+<circle cx="540" cy="335" r="104" fill="#FFD21F"/>
+<circle cx="540" cy="335" r="94" fill="#D81E26"/>
+<circle cx="408" cy="335" r="11" fill="#3CC8F0"/><circle cx="636" cy="239" r="9" fill="#FFD21F"/><circle cx="600" cy="452" r="9" fill="#fff"/><circle cx="470" cy="236" r="7" fill="#FF7A2F"/>
+<path d="M650 258 l7 20 20 7 -20 7 -7 20 -7 -20 -20 -7 20 -7z" fill="#FFD21F"/>
+<path d="M440 430 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" fill="#3CC8F0"/>
+<image href="assets/ud-blanco.png" x="490" y="308" width="100" height="49"/>
+<!-- cinta -->
+<polygon points="104,668 160,668 160,790 104,790 128,729" fill="#7D0B10"/>
+<polygon points="976,668 920,668 920,790 976,790 952,729" fill="#7D0B10"/>
+<polygon points="160,790 160,812 190,790" fill="#4d070b"/><polygon points="920,790 920,812 890,790" fill="#4d070b"/>
+<rect x="160" y="640" width="760" height="150" fill="url(#rib)"/>
+<rect x="160" y="640" width="760" height="5" fill="#FFD21F"/><rect x="160" y="785" width="760" height="5" fill="#FFD21F"/>
+</svg>
+<div class="t">Desarrollo de marca personal<br><span>en LinkedIn con IA</span></div>
 <div class="n" id="n">{{NOMBRE}}</div>
-<div class="r"></div>
-<div class="t">Taller práctico</div>
-<div class="w">Desarrollo de marca personal en LinkedIn con IA</div>
-<div class="f"><b>Facultad Tecnológica</b>Universidad Distrital</div>
-<div class="d">28 · noviembre · 2026</div></div>
-<script>document.fonts.ready.then(function(){var e=document.getElementById('n'),s=80;e.style.fontSize=s+'px';while(e.scrollHeight>e.clientHeight+2&&s>36){s-=2;e.style.fontSize=s+'px'}window.__ready=true})</script></body></html>
+<div class="d">28 · noviembre · 2026</div>
+<script>document.fonts.ready.then(function(){var e=document.getElementById('n'),s=54;e.style.fontSize=s+'px';while(e.scrollHeight>e.clientHeight+2&&s>28){s-=2;e.style.fontSize=s+'px'}window.__ready=true})</script></body></html>
