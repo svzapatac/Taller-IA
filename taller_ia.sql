@@ -12,7 +12,7 @@ on conflict (id) do nothing;
 
 create table if not exists public.taller_lista (
   id bigserial primary key,
-  nombre text not null,
+  nombre text not null,                 -- nombre completo para el certificado
   correo text not null unique,
   estado text not null default 'PENDIENTE' check (estado in ('PENDIENTE','ENVIANDO','ENVIADO','ERROR')),
   intentos int not null default 0,
@@ -20,15 +20,31 @@ create table if not exists public.taller_lista (
   creado_en timestamptz not null default now(),
   enviado_en timestamptz
 );
+alter table public.taller_lista add column if not exists nombre1 text;
+alter table public.taller_lista add column if not exists nombre2 text;
+alter table public.taller_lista add column if not exists apellido1 text;
+alter table public.taller_lista add column if not exists apellido2 text;
 
 alter table public.taller_config enable row level security;
-alter table public.taller_lista  enable row level security;   -- sin políticas: solo accede el service role / funciones
+alter table public.taller_lista  enable row level security;   -- sin políticas: solo service role / funciones
 
-create or replace function public.taller_registrar(p_nombre text, p_correo text, p_clave text)
+drop function if exists public.taller_registrar(text,text,text);
+
+-- Si el texto viene todo en mayúsculas o todo en minúsculas lo pasa a Formato Título; si no, lo deja como lo escribieron.
+create or replace function public._taller_fmt(t text) returns text language sql immutable as $$
+  select case when t = upper(t) or t = lower(t) then initcap(lower(t)) else t end
+$$;
+
+create or replace function public.taller_registrar(
+  p_nombre1 text, p_nombre2 text, p_apellido1 text, p_apellido2 text, p_correo text, p_clave text)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare v_n text := regexp_replace(trim(coalesce(p_nombre,'')), '\s+', ' ', 'g');
-        v_c text := lower(trim(coalesce(p_correo,'')));
-        cfg public.taller_config;
+declare
+  n1 text := public._taller_fmt(regexp_replace(trim(coalesce(p_nombre1,'')),   '\s+',' ','g'));
+  n2 text := public._taller_fmt(regexp_replace(trim(coalesce(p_nombre2,'')),   '\s+',' ','g'));
+  a1 text := public._taller_fmt(regexp_replace(trim(coalesce(p_apellido1,'')), '\s+',' ','g'));
+  a2 text := public._taller_fmt(regexp_replace(trim(coalesce(p_apellido2,'')), '\s+',' ','g'));
+  c  text := lower(trim(coalesce(p_correo,'')));
+  cfg public.taller_config;
 begin
   select * into cfg from public.taller_config where id = 1;
   if not cfg.abierto then return jsonb_build_object('ok', false, 'error', 'cerrado'); end if;
@@ -36,17 +52,21 @@ begin
      <> translate(lower(trim(cfg.clave)), 'áéíóúü', 'aeiouu') then
     return jsonb_build_object('ok', false, 'error', 'clave');
   end if;
-  if length(v_n) < 5 or position(' ' in v_n) = 0 or v_c !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+  if length(n1) < 2 or length(a1) < 2 or length(a2) < 2
+     or c !~ '^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$' then
     return jsonb_build_object('ok', false, 'error', 'datos');
   end if;
-  insert into public.taller_lista (nombre, correo) values (v_n, v_c)
-  on conflict (correo) do update set nombre = excluded.nombre
+  insert into public.taller_lista (nombre, nombre1, nombre2, apellido1, apellido2, correo)
+  values (concat_ws(' ', n1, nullif(n2,''), a1, a2), n1, nullif(n2,''), a1, a2, c)
+  on conflict (correo) do update
+    set nombre = excluded.nombre, nombre1 = excluded.nombre1, nombre2 = excluded.nombre2,
+        apellido1 = excluded.apellido1, apellido2 = excluded.apellido2
     where public.taller_lista.estado <> 'ENVIADO';
   return jsonb_build_object('ok', true);
 end $$;
 
-revoke all on function public.taller_registrar(text,text,text) from public;
-grant execute on function public.taller_registrar(text,text,text) to anon, authenticated;
+revoke all on function public.taller_registrar(text,text,text,text,text,text) from public;
+grant execute on function public.taller_registrar(text,text,text,text,text,text) to anon, authenticated;
 
 -- Ver quién se registró y a quién ya se le envió:
 -- select nombre, correo, estado, creado_en from public.taller_lista order by creado_en;
