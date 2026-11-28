@@ -63,7 +63,7 @@ nodes=[
  node("Cada minuto","n8n-nodes-base.scheduleTrigger",1.2,[-1500,130],{"rule":{"interval":[{"field":"minutes","minutesInterval":1}]}}),
  node("Enviar ahora (manual)","n8n-nodes-base.manualTrigger",1,[-1500,320],{}),
  node("Configuración","n8n-nodes-base.set",3.4,[-1280,230],{"assignments":{"assignments":[
-   setf("supabaseUrl","https://lhmsnlglynyscypnjavv.supabase.co"),
+   setf("supabaseUrl","https://tiiacnespxxxpnydmmsk.supabase.co"),
    setf("supabaseServiceKey","PEGAR_AQUI_LA_LLAVE_SERVICE_ROLE_O_SECRET"),
    setf("gotenbergUrl","http://prueba_gotenberg:3000"),
    setf("msTenantId","PEGAR_AQUI_EL_ID_DE_DIRECTORIO_INQUILINO"),
